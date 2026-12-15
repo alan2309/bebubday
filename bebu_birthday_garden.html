@@ -757,7 +757,7 @@
         function showScreen(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); window.scrollTo({ top: 0, behavior: "smooth" }); }
         function startAdventure() { $("progress").classList.add("show"); showScreen("game1"); buildFlowers(); petalBurst(28); }
         function updateProgress() { completed = Math.max(completed, arguments[0]); $("fill").style.width = (completed / 4 * 100) + "%"; $("stepLabel").textContent = completed === 4 ? "BIRTHDAY UNLOCKED" : `CHAPTER ${completed + 1} OF 4`; $("progressFlower").textContent = ["🌱", "🌷", "🌸", "🌺", "💐"][completed]; }
-        function completeStage(n) { updateProgress(n); if (n === 1) { showScreen("game2"); startCatchGame(); } if (n === 2) showScreen("game3"); if (n === 3) showScreen("game4"); if (n === 4) { $("progress").classList.remove("show"); showScreen("final"); petalBurst(70); $("finalVideo").play().catch(() => {}); } }
+        function completeStage(n) { updateProgress(n); if (n === 1) { showScreen("game2"); startCatchGame(); } if (n === 2) showScreen("game3"); if (n === 3) showScreen("game4"); if (n === 4) { $("progress").classList.remove("show"); showScreen("final"); petalBurst(70); } }
         function buildFlowers() { const grid = $("flowerGrid"); grid.innerHTML = ""; flowerTypes.forEach((f, i) => { const b = document.createElement("button"); b.className = "flower"; b.innerHTML = `<span>${f[0]}</span><small>${f[1]}</small>`; b.onclick = () => { if (b.classList.contains("picked")) return; b.classList.add("picked"); pickedFlowers++; $("flowerMessage").textContent = flowerMessages[i]; $("flowerCount").textContent = `${pickedFlowers} of 5 flowers collected`; petalBurst(5); if (pickedFlowers >= 5) { $("flowerNext").classList.remove("hidden"); $("flowerMessage").textContent = "Your bouquet is blooming beautifully. Just like you!"; } }; grid.appendChild(b); }); }
         function moveBasketToClientX(clientX) { const area = $("gameArea"), r = area.getBoundingClientRect(); let x = ((clientX - r.left) / r.width) * 100; basketX = Math.max(6, Math.min(94, x)); $("basket").style.left = basketX + "%"; }
         function startCatchGame() {
@@ -816,6 +816,13 @@
         function toast(msg) { $("toast").textContent = msg; $("toast").classList.remove("hidden"); setTimeout(() => $("toast").classList.add("hidden"), 2200); }
         function bigHug() { petalBurst(100); toast("The biggest, squishiest virtual hug for Bebu! ♡"); }
         function openSecret() { $("secretNote").classList.toggle("hidden"); petalBurst(18); }
+        const finalVideo = $("finalVideo");
+        new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting && $("final").classList.contains("active")) finalVideo.play().catch(() => {});
+                else finalVideo.pause();
+            });
+        }, { threshold: 0.4 }).observe(finalVideo);
         renderMemory(); renderQuestion();
     </script>
 </body>
