@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/bebu_birthday_garden.html" }
+  ]
+}
