@@ -620,24 +620,10 @@
         </div>
     </section>
 
-    <section class="screen" id="game1">
-        <div class="bg-bloom"></div><span class="corner-flower f1">🌼</span><span class="corner-flower f2">🌺</span>
-        <div class="wrap panel">
-            <div class="eyebrow">Chapter one · a garden full of love</div>
-            <h2>Pick a little happiness</h2>
-            <p class="sub">Choose any five flowers. Each one has a tiny message waiting just for you.</p>
-            <div class="flower-grid" id="flowerGrid"></div>
-            <div class="message-pop" id="flowerMessage">Your first flower is waiting to be picked...</div>
-            <div class="counter" id="flowerCount">0 of 5 flowers collected</div>
-            <button class="primary hidden" id="flowerNext" onclick="completeStage(1)">My bouquet is ready! Continue
-                ♡</button>
-        </div>
-    </section>
-
     <section class="screen" id="game2">
         <div class="bg-bloom"></div><span class="corner-flower f1">🌿</span><span class="corner-flower f2">🌸</span>
         <div class="wrap panel">
-            <div class="eyebrow">Chapter two · a shower of blooms</div>
+            <div class="eyebrow">Chapter one · a shower of blooms</div>
             <h2>Catch the falling flowers 🌸</h2>
             <p class="sub">Move your basket with the mouse, touch, or arrow keys to catch the flowers (avoid 🌧️ and
                 🥀). Catch 8 to continue!</p>
@@ -645,7 +631,7 @@
             <div class="game-area" id="gameArea">
                 <div class="basket" id="basket" style="left:50%;">🧺</div>
             </div>
-            <button class="primary hidden" id="catchNext" onclick="completeStage(2)">Caught a whole bouquet! Continue
+            <button class="primary hidden" id="catchNext" onclick="completeStage(1)">Caught a whole bouquet! Continue
                 ♡</button>
         </div>
     </section>
@@ -653,7 +639,7 @@
     <section class="screen" id="game3">
         <div class="bg-bloom"></div><span class="corner-flower f1">🌷</span><span class="corner-flower f2">🌸</span>
         <div class="wrap panel">
-            <div class="eyebrow">Chapter three · our little memory album</div>
+            <div class="eyebrow">Chapter two · our little memory album</div>
             <h2>A million little feelings</h2>
             <p class="sub">A few moments I wish I could keep in my pocket forever.</p>
             <div class="album">
@@ -666,7 +652,7 @@
                         type="button" class="soft" onclick="moveMemory(1)" aria-label="Next memory">→</button>
                 </div>
             </div>
-            <button class="primary hidden" id="memoryNext" onclick="completeStage(3)">I've seen all our memories
+            <button class="primary hidden" id="memoryNext" onclick="completeStage(2)">I've seen all our memories
                 ♡</button>
         </div>
     </section>
@@ -674,7 +660,7 @@
     <section class="screen" id="game4">
         <div class="bg-bloom"></div><span class="corner-flower f1">🌺</span><span class="corner-flower f2">🦋</span>
         <div class="wrap panel">
-            <div class="eyebrow">Chapter four · the ultimate Bebu quiz</div>
+            <div class="eyebrow">Chapter three · the ultimate Bebu quiz</div>
             <h2>How well do you know us?</h2>
             <p class="sub">No pressure. This is a very serious and extremely scientific love test.</p>
             <div class="quiz-card">
@@ -684,7 +670,7 @@
                 <div class="feedback" id="quizFeedback"></div>
             </div>
             <button class="primary hidden" id="quizNext" onclick="nextQuestion()">Next question ♡</button>
-            <button class="primary hidden" id="quizFinish" onclick="completeStage(4)">Claim your birthday crown
+            <button class="primary hidden" id="quizFinish" onclick="completeStage(3)">Claim your birthday crown
                 ♡</button>
         </div>
     </section>
@@ -720,19 +706,6 @@
     </section>
     <div id="toast" class="toast hidden"></div>
     <script>
-        const flowerMessages = [
-            "You make even my ordinary days feel magical.",
-            "If I could choose again, I'd still choose you.",
-            "Your smile is genuinely my favourite thing.",
-            "You deserve every beautiful thing this world has to offer.",
-            "Life feels a little more colourful with you in it.",
-            "You are my favourite hello and my hardest goodbye.",
-            "I hope you see yourself the way I see you.",
-            "A little reminder: you are loved beyond words.",
-            "I'd pick you in every garden, every lifetime.",
-            "You make my heart feel at home."
-        ];
-        const flowerTypes = [["🌹", "Rose"], ["🌷", "Tulip"], ["🌼", "Daisy"], ["🌻", "Sunflower"], ["🌺", "Hibiscus"], ["🪷", "Lotus"], ["💐", "Bouquet"], ["🌸", "Cherry"], ["🌼", "Bloom"], ["🪻", "Hydrangeas"]];
         const memories = [
             ["1.jpeg", "Every little adventure is better with you."],
             ["2.jpeg", "A moment I would happily relive a thousand times."],
@@ -748,17 +721,16 @@
             ["Who loves the other one more?", ["Me, by a tiny bit", "Bebu, by a tiny bit", "It's an impossible tie"], 2],
             ["What is my favourite thing about you?", ["Your smile", "Your heart", "Absolutely everything"], 2]
         ];
-        let pickedFlowers = 0, memoryIndex = 0, questionIndex = 0, answered = false, completed = 0;
+        let memoryIndex = 0, questionIndex = 0, answered = false, completed = 0;
         let catchStarted = false, catchScore = 0, basketX = 50, fallingItems = [], spawnTimer, moveTimer;
         const CATCH_TARGET = 8;
         const goodFlowers = ["🌸", "🌷", "🌼", "🌺", "💐"];
         const badItems = ["🌧️", "🥀"];
         const $ = id => document.getElementById(id);
         function showScreen(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); window.scrollTo({ top: 0, behavior: "smooth" }); }
-        function startAdventure() { $("progress").classList.add("show"); showScreen("game1"); buildFlowers(); petalBurst(28); }
-        function updateProgress() { completed = Math.max(completed, arguments[0]); $("fill").style.width = (completed / 4 * 100) + "%"; $("stepLabel").textContent = completed === 4 ? "BIRTHDAY UNLOCKED" : `CHAPTER ${completed + 1} OF 4`; $("progressFlower").textContent = ["🌱", "🌷", "🌸", "🌺", "💐"][completed]; }
-        function completeStage(n) { updateProgress(n); if (n === 1) { showScreen("game2"); startCatchGame(); } if (n === 2) showScreen("game3"); if (n === 3) showScreen("game4"); if (n === 4) { $("progress").classList.remove("show"); showScreen("final"); petalBurst(70); } }
-        function buildFlowers() { const grid = $("flowerGrid"); grid.innerHTML = ""; flowerTypes.forEach((f, i) => { const b = document.createElement("button"); b.className = "flower"; b.innerHTML = `<span>${f[0]}</span><small>${f[1]}</small>`; b.onclick = () => { if (b.classList.contains("picked")) return; b.classList.add("picked"); pickedFlowers++; $("flowerMessage").textContent = flowerMessages[i]; $("flowerCount").textContent = `${pickedFlowers} of 5 flowers collected`; petalBurst(5); if (pickedFlowers >= 5) { $("flowerNext").classList.remove("hidden"); $("flowerMessage").textContent = "Your bouquet is blooming beautifully. Just like you!"; } }; grid.appendChild(b); }); }
+        function startAdventure() { $("progress").classList.add("show"); showScreen("game2"); startCatchGame(); petalBurst(28); }
+        function updateProgress() { completed = Math.max(completed, arguments[0]); $("fill").style.width = (completed / 3 * 100) + "%"; $("stepLabel").textContent = completed === 3 ? "BIRTHDAY UNLOCKED" : `CHAPTER ${completed + 1} OF 3`; $("progressFlower").textContent = ["🌱", "🌸", "🌺", "💐"][completed]; }
+        function completeStage(n) { updateProgress(n); if (n === 1) showScreen("game3"); if (n === 2) showScreen("game4"); if (n === 3) { $("progress").classList.remove("show"); showScreen("final"); petalBurst(70); } }
         function moveBasketToClientX(clientX) { const area = $("gameArea"), r = area.getBoundingClientRect(); let x = ((clientX - r.left) / r.width) * 100; basketX = Math.max(6, Math.min(94, x)); $("basket").style.left = basketX + "%"; }
         function startCatchGame() {
             if (catchStarted) return;
